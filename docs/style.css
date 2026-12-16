@@ -141,11 +141,11 @@ body:not(.mitaktion) #toast { bottom: calc(var(--unten) + 16px); }
 
 /* Untere Leiste */
 #leiste {
-  position: fixed; inset: auto 0 0 0; z-index: 6; display: grid; grid-template-columns: repeat(3, minmax(0,1fr));
+  position: fixed; inset: auto 0 0 0; z-index: 6; display: grid; grid-template-columns: repeat(4, minmax(0,1fr));
   background: var(--karte); border-top: 2px solid var(--rand);
   padding-bottom: env(safe-area-inset-bottom);
 }
-#leiste a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 78px; font-size: 18px; font-weight: 800; color: var(--leise); text-decoration: none; }
+#leiste a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 78px; font-size: 16px; font-weight: 800; color: var(--leise); text-decoration: none; }
 #leiste a.an { color: var(--haupt); }
 @media (prefers-color-scheme: dark) { #leiste a.an { color: #fdba74; } }
 
@@ -179,3 +179,23 @@ dialog::backdrop { background: rgba(30,15,8,.55); }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* Fragen (KI) */
+#f-text { width: 100%; font-size: 22px; padding: 14px 16px; border-radius: 16px; border: 2px solid var(--rand); background: var(--karte); resize: none; }
+#f-mic { margin-top: 12px; }
+#f-eingabe .knopfreihe { margin-top: 12px; }
+label.gross { cursor: pointer; }
+.denkt { display: flex; align-items: center; gap: 8px; }
+.denkt i { width: 12px; height: 12px; border-radius: 50%; background: var(--haupt); animation: denk 1s infinite ease-in-out; }
+.denkt i:nth-child(2) { animation-delay: .15s; } .denkt i:nth-child(3) { animation-delay: .3s; }
+.denkt span { margin-left: 8px; }
+@keyframes denk { 50% { transform: translateY(-8px); opacity: .5; } }
+.antwort { background: var(--karte); border: 2px solid var(--rand); border-radius: 22px; padding: 20px; font-size: 23px; line-height: 1.45; }
+.antwort.notfall { border-color: var(--rot); background: light-dark(#fdecec, #3a1414); }
+.antwort .frage { color: var(--leise); font-size: 19px; margin: 0 0 10px; }
+.antwort ol { margin: 14px 0 0; padding-left: 1.3em; }
+.antwort li { margin-bottom: 8px; }
+.antwort .foto { max-width: 100%; max-height: 220px; border-radius: 14px; display: block; margin-bottom: 12px; }
+.antwort-knoepfe { display: grid; gap: 12px; margin-top: 14px; }
+.hinweis-lia { background: light-dark(#fff4d6, #3a2c0c); border-radius: 18px; padding: 14px 16px; font-weight: 700; }
+.rot { background: var(--rot); }

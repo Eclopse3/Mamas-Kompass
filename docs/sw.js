@@ -1,6 +1,6 @@
 // Macht die App offline nutzbar. Bei Änderungen an der App VERSION hochzählen.
-const VERSION = "kompass-3";
-const DATEIEN = ["./", "index.html", "style.css", "app.js", "hilfe.js", "manifest.webmanifest", "icon-180.png", "icon-192.png", "icon-512.png"];
+const VERSION = "kompass-4";
+const DATEIEN = ["./", "index.html", "style.css", "app.js", "hilfe.js", "config.js", "manifest.webmanifest", "icon-180.png", "icon-192.png", "icon-512.png"];
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(DATEIEN)).then(() => self.skipWaiting()));
