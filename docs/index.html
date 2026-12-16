@@ -5,115 +5,140 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Mamas Kompass</title>
 <meta name="description" content="Einfacher Tagesplaner mit großen Knöpfen: Aufgaben für heute, Routinen, Erinnerungen und Schritt-für-Schritt-Hilfen.">
-<meta name="theme-color" content="#1d3fbf">
+<meta name="theme-color" content="#c2410c">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Mamas Kompass">
+<meta name="format-detection" content="telephone=no">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800&display=swap">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<!-- Symbole, einmal definiert -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-sonne" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></symbol>
+  <symbol id="i-hilfe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M9.3 9.2a2.8 2.8 0 1 1 3.9 2.6c-.8.4-1.2 1-1.2 1.9v.6"/><circle cx="12" cy="17.2" r=".6"/></symbol>
+  <symbol id="i-liste" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/></symbol>
+  <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="2.5" width="6" height="12" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-tel" viewBox="0 0 24 24"><path d="M5 3.5h3.2l1.6 4.2-2.1 1.3a11 11 0 0 0 5.3 5.3l1.3-2.1 4.2 1.6V17a2.5 2.5 0 0 1-2.7 2.5C9.6 19 5 14.4 4.5 6.2A2.5 2.5 0 0 1 5 3.5Z"/></symbol>
+  <symbol id="i-pfeil" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+  <symbol id="i-zu" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+</svg>
+
 <header id="kopf">
-  <h1 id="titel">Heute</h1>
+  <h1 id="titel">Hallo</h1>
   <p id="datum"></p>
 </header>
 
 <main>
   <!-- Heute -->
   <section id="v-heute" class="ansicht">
-    <div id="hinweis"></div>
+    <div id="fortschritt"></div>
     <div id="liste"></div>
-    <div class="knopfreihe">
-      <button class="gross orange" id="b-sprechen" type="button">Sprechen</button>
-      <button class="gross blau" id="b-neu" type="button">Neu</button>
-    </div>
+    <div id="geschafft"></div>
   </section>
 
   <!-- Hilfe -->
   <section id="v-hilfe" class="ansicht" hidden>
+    <h2>Jemanden anrufen</h2>
     <div id="anrufen"></div>
-    <h2>Anleitungen</h2>
+    <h2>Wobei brauchst du Hilfe?</h2>
     <div id="anleitungen"></div>
   </section>
 
   <!-- Eine Anleitung, Schritt für Schritt -->
   <section id="v-schritt" class="ansicht" hidden>
-    <p id="s-zaehler" class="leise"></p>
     <h2 id="s-titel"></h2>
+    <div id="s-punkte" aria-hidden="true"></div>
+    <p id="s-zaehler" class="leise"></p>
     <div id="s-text" class="schritt"></div>
     <div class="knopfreihe">
-      <button class="gross grau" id="s-zurueck" type="button">Zurück</button>
-      <button class="gross blau" id="s-weiter" type="button">Weiter</button>
+      <button class="gross hell" id="s-zurueck" type="button">Zurück</button>
+      <button class="gross haupt" id="s-weiter" type="button">Weiter</button>
     </div>
     <div id="s-ende" hidden>
-      <p class="schritt">Hat es geklappt?</p>
-      <div class="knopfreihe">
-        <button class="gross gruen" id="s-ja" type="button">Ja, geklappt</button>
+      <p class="schritt klein">Hat es geklappt?</p>
+      <div class="knopfreihe senkrecht">
+        <button class="gross gruen" id="s-ja" type="button">Ja, hat geklappt</button>
       </div>
+      <p class="leise" style="margin-top:18px">Nicht geklappt? Kein Problem, ruf einfach an:</p>
       <div id="s-anrufen"></div>
     </div>
   </section>
 
-  <!-- Alle Aufgaben + Einstellungen -->
+  <!-- Übersicht -->
   <section id="v-alle" class="ansicht" hidden>
     <h2>Alle Aufgaben</h2>
     <div id="alle"></div>
-    <h2>Telefonnummern</h2>
-    <p class="leise">Für die Anruf-Knöpfe. Wird nur auf diesem Handy gespeichert.</p>
-    <form id="kontakte"></form>
+    <h2>Einstellungen</h2>
+    <form id="einstellungen" autocomplete="off"></form>
   </section>
 </main>
 
+<!-- Knöpfe im Daumenbereich (nur auf "Heute") -->
+<div id="aktion">
+  <button class="gross gelb" id="b-sprechen" type="button"><svg><use href="#i-mic"/></svg>Sprechen</button>
+  <button class="gross haupt" id="b-neu" type="button"><svg><use href="#i-plus"/></svg>Neu</button>
+</div>
+
+<div id="toast" role="status" aria-live="polite" hidden><span id="toast-text"></span><button id="toast-knopf" type="button" hidden>Rückgängig</button></div>
+
 <nav id="leiste">
-  <a href="#heute" data-v="heute">Heute</a>
-  <a href="#hilfe" data-v="hilfe">Hilfe</a>
-  <a href="#alle" data-v="alle">Alle</a>
+  <a href="#heute" data-v="heute"><svg><use href="#i-sonne"/></svg>Heute</a>
+  <a href="#hilfe" data-v="hilfe"><svg><use href="#i-hilfe"/></svg>Hilfe</a>
+  <a href="#alle" data-v="alle"><svg><use href="#i-liste"/></svg>Übersicht</a>
 </nav>
 
 <!-- Neue Aufgabe -->
 <dialog id="d-neu">
-  <form method="dialog" id="f-neu">
-    <h2>Neue Aufgabe</h2>
-    <label for="n-titel">Was möchtest du machen?</label>
-    <textarea id="n-titel" rows="2" placeholder="z.B. Oma anrufen"></textarea>
-    <button class="gross orange" id="n-mic" type="button">Sprechen</button>
-    <p id="n-mic-info" class="leise"></p>
+  <div class="dialogkopf">
+    <h2>Was möchtest du nicht vergessen?</h2>
+    <button type="button" class="zu" id="n-zu" aria-label="Schließen"><svg><use href="#i-zu"/></svg></button>
+  </div>
+  <textarea id="n-titel" rows="2" placeholder="z.B. Oma anrufen" aria-label="Was möchtest du nicht vergessen?"></textarea>
+  <button class="gross gelb" id="n-mic" type="button"><svg><use href="#i-mic"/></svg><span>Sprechen</span></button>
+  <p id="n-info" class="leise"></p>
 
-    <p class="feld">Wann?</p>
-    <div class="wahl" id="n-wann">
-      <button type="button" data-w="heute" class="an">Heute</button>
-      <button type="button" data-w="morgen">Morgen</button>
-      <button type="button" data-w="taeglich">Jeden Tag</button>
-      <button type="button" data-w="tage">Bestimmte Tage</button>
-    </div>
-    <div class="wahl tage" id="n-tage" hidden></div>
+  <p class="feld">Wann?</p>
+  <div class="wahl" id="n-wann">
+    <button type="button" data-w="heute">Heute</button>
+    <button type="button" data-w="morgen">Morgen</button>
+    <button type="button" data-w="taeglich">Jeden Tag</button>
+    <button type="button" data-w="tage">An bestimmten Tagen</button>
+  </div>
+  <div class="wahl tage" id="n-tage" hidden></div>
 
-    <label class="schalter"><input type="checkbox" id="n-mitzeit"> Mit Uhrzeit erinnern</label>
-    <div id="n-zeitbox" hidden>
-      <input type="time" id="n-zeit" value="09:00">
-      <label class="schalter"><input type="checkbox" id="n-nerven" checked> Nachhaken, bis es erledigt ist</label>
-    </div>
+  <p class="feld">Um wie viel Uhr?</p>
+  <div class="wahl" id="n-uhr">
+    <button type="button" data-z="">Egal</button>
+    <button type="button" data-z="08:00">Morgens <small>8 Uhr</small></button>
+    <button type="button" data-z="12:00">Mittags <small>12 Uhr</small></button>
+    <button type="button" data-z="15:00">Nachmittags <small>15 Uhr</small></button>
+    <button type="button" data-z="18:00">Abends <small>18 Uhr</small></button>
+    <button type="button" data-z="eigen">Andere Uhrzeit</button>
+  </div>
+  <input type="time" id="n-zeit" value="09:00" aria-label="Uhrzeit" hidden>
+  <label class="schalter" id="n-nervbox" hidden><input type="checkbox" id="n-nerven" checked> Alle 30 Minuten nachfragen, bis es erledigt ist</label>
 
-    <div class="knopfreihe">
-      <button class="gross grau" value="abbrechen" type="submit" formnovalidate>Abbrechen</button>
-      <button class="gross gruen" id="n-speichern" type="button">Speichern</button>
-    </div>
-  </form>
+  <div class="dialogfuss">
+    <button class="gross gruen" id="n-speichern" type="button">Speichern</button>
+  </div>
 </dialog>
 
 <!-- Erinnerung, wenn die App offen ist -->
 <dialog id="d-erinnerung">
-  <p class="leise">Erinnerung</p>
+  <p class="leise">Es ist Zeit für:</p>
   <h2 id="e-titel"></h2>
   <div class="knopfreihe senkrecht">
-    <button class="gross gruen" id="e-fertig" type="button">Erledigt</button>
-    <button class="gross grau" id="e-spaeter" type="button">In 30 Minuten nochmal</button>
+    <button class="gross gruen" id="e-fertig" type="button">Hab ich erledigt</button>
+    <button class="gross hell" id="e-spaeter" type="button">In 30 Minuten nochmal</button>
   </div>
 </dialog>
 
