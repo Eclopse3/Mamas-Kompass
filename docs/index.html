@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mein Tag</title>
+<meta name="description" content="Einfacher Tagesplaner mit großen Knöpfen: Aufgaben für heute, Routinen, Erinnerungen und Schritt-für-Schritt-Hilfen.">
+<meta name="theme-color" content="#1d3fbf">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Mein Tag">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header id="kopf">
+  <h1 id="titel">Heute</h1>
+  <p id="datum"></p>
+</header>
+
+<main>
+  <!-- Heute -->
+  <section id="v-heute" class="ansicht">
+    <div id="hinweis"></div>
+    <div id="liste"></div>
+    <div class="knopfreihe">
+      <button class="gross orange" id="b-sprechen" type="button">Sprechen</button>
+      <button class="gross blau" id="b-neu" type="button">Neu</button>
+    </div>
+  </section>
+
+  <!-- Hilfe -->
+  <section id="v-hilfe" class="ansicht" hidden>
+    <div id="anrufen"></div>
+    <h2>Anleitungen</h2>
+    <div id="anleitungen"></div>
+  </section>
+
+  <!-- Eine Anleitung, Schritt für Schritt -->
+  <section id="v-schritt" class="ansicht" hidden>
+    <p id="s-zaehler" class="leise"></p>
+    <h2 id="s-titel"></h2>
+    <div id="s-text" class="schritt"></div>
+    <div class="knopfreihe">
+      <button class="gross grau" id="s-zurueck" type="button">Zurück</button>
+      <button class="gross blau" id="s-weiter" type="button">Weiter</button>
+    </div>
+    <div id="s-ende" hidden>
+      <p class="schritt">Hat es geklappt?</p>
+      <div class="knopfreihe">
+        <button class="gross gruen" id="s-ja" type="button">Ja, geklappt</button>
+      </div>
+      <div id="s-anrufen"></div>
+    </div>
+  </section>
+
+  <!-- Alle Aufgaben + Einstellungen -->
+  <section id="v-alle" class="ansicht" hidden>
+    <h2>Alle Aufgaben</h2>
+    <div id="alle"></div>
+    <h2>Telefonnummern</h2>
+    <p class="leise">Für die Anruf-Knöpfe. Wird nur auf diesem Handy gespeichert.</p>
+    <form id="kontakte"></form>
+  </section>
+</main>
+
+<nav id="leiste">
+  <a href="#heute" data-v="heute">Heute</a>
+  <a href="#hilfe" data-v="hilfe">Hilfe</a>
+  <a href="#alle" data-v="alle">Alle</a>
+</nav>
+
+<!-- Neue Aufgabe -->
+<dialog id="d-neu">
+  <form method="dialog" id="f-neu">
+    <h2>Neue Aufgabe</h2>
+    <label for="n-titel">Was möchtest du machen?</label>
+    <textarea id="n-titel" rows="2" placeholder="z.B. Oma anrufen"></textarea>
+    <button class="gross orange" id="n-mic" type="button">Sprechen</button>
+    <p id="n-mic-info" class="leise"></p>
+
+    <p class="feld">Wann?</p>
+    <div class="wahl" id="n-wann">
+      <button type="button" data-w="heute" class="an">Heute</button>
+      <button type="button" data-w="morgen">Morgen</button>
+      <button type="button" data-w="taeglich">Jeden Tag</button>
+      <button type="button" data-w="tage">Bestimmte Tage</button>
+    </div>
+    <div class="wahl tage" id="n-tage" hidden></div>
+
+    <label class="schalter"><input type="checkbox" id="n-mitzeit"> Mit Uhrzeit erinnern</label>
+    <div id="n-zeitbox" hidden>
+      <input type="time" id="n-zeit" value="09:00">
+      <label class="schalter"><input type="checkbox" id="n-nerven" checked> Nachhaken, bis es erledigt ist</label>
+    </div>
+
+    <div class="knopfreihe">
+      <button class="gross grau" value="abbrechen" type="submit" formnovalidate>Abbrechen</button>
+      <button class="gross gruen" id="n-speichern" type="button">Speichern</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Erinnerung, wenn die App offen ist -->
+<dialog id="d-erinnerung">
+  <p class="leise">Erinnerung</p>
+  <h2 id="e-titel"></h2>
+  <div class="knopfreihe senkrecht">
+    <button class="gross gruen" id="e-fertig" type="button">Erledigt</button>
+    <button class="gross grau" id="e-spaeter" type="button">In 30 Minuten nochmal</button>
+  </div>
+</dialog>
+
+<script src="hilfe.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

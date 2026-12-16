@@ -1,59 +1,31 @@
-# MamaHelfer – kostenlos aufs iPhone bringen
+# Mein Tag – Organizer für Mama
 
-Stufe 1: Heute-Liste, Routinen (z.B. Tabletten, Müll), Erinnerungen die nachhaken bis abgehakt, Diktieren, Termine aus dem iPhone-Kalender.
-Alles bleibt auf dem iPhone. Kein Konto, keine Kosten.
+Eine einfache Website mit großen Knöpfen, die man auf dem iPhone wie eine App auf den Homescreen legt. Kostenlos über GitHub Pages, nichts muss neu installiert werden: Änderungen im Repo sind automatisch beim nächsten Öffnen da.
 
-## Was du brauchst
-- Deinen Mac mit **Xcode** (kostenlos im Mac App Store)
-- Deine normale **Apple-ID** (kein bezahltes Entwicklerkonto nötig)
-- Mamas iPhone mit **iOS 17 oder neuer** und ein Kabel
+## Was drin ist (Stufe 1)
+- **Heute**: Aufgaben für heute, antippen zum Abhaken. Unerledigtes bleibt am nächsten Tag stehen („Noch von vorher“).
+- **Sprechen / Neu**: Aufgabe einsprechen oder tippen, dann „Heute“, „Morgen“, „Jeden Tag“ oder „Bestimmte Tage“ wählen.
+- **Routinen** wie Tabletten (jeden Tag) oder Müll (dienstags).
+- **Erinnerungen** mit Gong, solange die App offen ist. Mit „Nachhaken“ alle 30 Minuten wieder, bis erledigt.
+- **Hilfe**: Anruf-Knöpfe (Lia, Bruder) und Schritt-für-Schritt-Anleitungen (WLAN, Internet geht nicht, Neustart, Schrift größer, Akku, Foto schicken, Ton, Fernseher).
+- **Übersicht**: alle Aufgaben löschen, Telefonnummern eintragen.
 
-## 1. Projekt anlegen (einmalig, ca. 5 Minuten)
-1. Xcode öffnen → **Create New Project…** → **iOS** → **App** → Weiter.
-2. Ausfüllen:
-   - Product Name: `MamaHelfer`
-   - Team: **Add Account…** und mit deiner Apple-ID anmelden, dann „(Dein Name) (Personal Team)“ wählen
-   - Organization Identifier: z.B. `de.deinname` (egal, muss nur eindeutig sein)
-   - Interface: **SwiftUI**, Language: **Swift**, Storage: **None**, Tests aus
-3. Speicherort wählen → Create.
-4. Im Finder den neuen Ordner `MamaHelfer/MamaHelfer` öffnen (da liegen `ContentView.swift` und `MamaHelferApp.swift`).
-   - **Diese beiden Dateien löschen.**
-   - Alle `.swift`-Dateien aus diesem Paket (Ordner `MamaHelfer`) dort hineinkopieren. `Assets.xcassets` bleibt.
-   - Xcode übernimmt die Dateien automatisch. Falls nicht: Dateien in die linke Seitenleiste in den Ordner `MamaHelfer` ziehen, „Copy items if needed“ an.
+Die Daten liegen nur auf Mamas iPhone (im Browser-Speicher). Kein Konto, keine Cloud.
 
-## 2. Berechtigungen eintragen
-In Xcode links ganz oben auf das blaue Projekt **MamaHelfer** klicken → unter TARGETS **MamaHelfer** → Reiter **Info**.
-Bei „Custom iOS Target Properties“ mit dem **+** diese drei Zeilen hinzufügen (Name auswählen, rechts den Text eintragen):
+## Einmalig einrichten
+1. **GitHub Pages einschalten**: Repo → Settings → Pages → Source „Deploy from a branch“ → Branch `main`, Ordner `/docs` → Save. Nach 1–2 Minuten steht oben die Adresse, z.B. `https://eclopse3.github.io/project-help/`.
+2. **Auf Mamas iPhone**: Die Adresse in **Safari** öffnen → unten das Teilen-Zeichen (Kästchen mit Pfeil) → **Zum Home-Bildschirm** → Hinzufügen. Ab jetzt immer über das Symbol „Mein Tag“ öffnen.
+3. In der App unten auf **Übersicht** tippen und die Telefonnummern eintragen.
+4. Beim ersten „Sprechen“ fragt das iPhone nach dem Mikrofon: Erlauben. Falls Sprechen nicht geht, einfach ins Textfeld tippen und das Mikrofon auf der Tastatur nutzen.
 
-| Key | Text |
-|---|---|
-| Privacy - Microphone Usage Description | Damit du Aufgaben einsprechen kannst. |
-| Privacy - Speech Recognition Usage Description | Damit deine Sprache in Text umgewandelt wird. |
-| Privacy - Calendars Full Access Usage Description | Damit deine Termine von heute angezeigt werden. |
+## Grenzen von Stufe 1
+- Erinnerungen kommen nur, wenn die App offen ist. Echte Push-Mitteilungen bei geschlossener App brauchen einen kleinen kostenlosen Server (geplant, siehe unten).
+- Der iPhone-Kalender kann von einer Website nicht direkt gelesen werden. Lösung ebenfalls über den kleinen Server (siehe unten).
 
-Dann im Reiter **General** bei **Minimum Deployments** iOS **17.0** einstellen.
-
-## 3. Aufs iPhone installieren
-1. Mamas iPhone per Kabel an den Mac, entsperren, „Diesem Computer vertrauen“.
-2. Am iPhone: **Einstellungen → Datenschutz & Sicherheit → Entwicklermodus** einschalten (iPhone startet neu).
-3. In Xcode oben in der Mitte das iPhone als Ziel auswählen und auf **▶︎ (Play)** klicken.
-4. Beim ersten Mal: Am iPhone **Einstellungen → Allgemein → VPN & Geräteverwaltung** → deine Apple-ID → **Vertrauen**. Dann nochmal ▶︎.
-5. Beim ersten Öffnen nach Mitteilungen, Kalender, Mikrofon fragen lassen und jeweils **Erlauben**.
-
-## Wichtig: alle 7 Tage neu installieren
-Mit kostenloser Apple-ID läuft die App nach **7 Tagen** ab (sie öffnet dann nicht mehr). Einfach iPhone anstecken und in Xcode nochmal ▶︎ drücken. **Mamas Aufgaben bleiben dabei erhalten.**
-Tipp: In Xcode unter **Window → Devices and Simulators** beim iPhone „Connect via network“ anhaken, dann klappt das auch ohne Kabel, wenn beide im selben WLAN sind.
-
-## So funktioniert die App
-- **Heute**: Datum groß oben, Termine aus dem Kalender, darunter die Aufgaben. Antippen = abgehakt (nochmal tippen = rückgängig).
-- **Sprechen** (orange): Aufgabe einsprechen, „Wann?“ wählen, Speichern.
-- **Neu** (blau): dasselbe zum Tippen.
-- **Jeden Tag / Bestimmte Tage**: für Routinen wie Tabletten oder Müll.
-- **Nachhaken**: Erinnerung zur Uhrzeit und danach alle 30 Minuten (bis zu 4-mal), bis abgehakt.
-- Einmalige Aufgaben, die nicht erledigt wurden, bleiben am nächsten Tag stehen („Noch von vorher“).
-- Oben rechts (Listen-Symbol): alle Aufgaben sehen und löschen (nach links wischen).
-- Zum Start sind zwei Beispiele drin (Tabletten 8 Uhr, Müll dienstags 18 Uhr). Einfach löschen oder anpassen.
+## Anpassen
+- Eigene Anleitungen: in `docs/hilfe.js` einen Block `{ titel: "...", schritte: ["...", "..."] }` ergänzen.
+- Nach Änderungen in `docs/sw.js` die `VERSION` hochzählen, damit das iPhone sicher die neue Version lädt.
 
 ## Nächste Stufen
-2. KI-Hilfe per Sprache mit großem Anruf-Knopf (Lia / Bruder), Briefe fotografieren und erklären lassen, große Aufgaben in Schritte zerlegen
-3. Nachricht an Lia/Bruder, wenn Wichtiges liegen bleibt, Einkaufsliste, Morgen-Überblick, Erfolgsmeldung am Abend
+2. Kleiner kostenloser Server (z.B. Cloudflare Workers): Push-Mitteilungen, iCloud-Kalender, KI-Hilfe mit kostenlosen Modellen und automatischem Wechsel, Anruf-Knopf wenn die KI sagt „frag Lia“, Briefe fotografieren und erklären, große Aufgaben in Schritte zerlegen.
+3. Nachricht an Lia/Bruder, wenn Wichtiges liegen bleibt, Einkaufsliste, Morgen-Überblick, Erfolgsmeldung am Abend.
