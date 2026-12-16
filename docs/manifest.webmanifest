@@ -1,6 +1,6 @@
 {
-  "name": "Mein Tag",
-  "short_name": "Mein Tag",
+  "name": "Mamas Kompass",
+  "short_name": "Mamas Kompass",
   "lang": "de",
   "start_url": "./",
   "scope": "./",
