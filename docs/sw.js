@@ -1,5 +1,5 @@
 // Macht die App offline nutzbar. Bei Änderungen an der App VERSION hochzählen.
-const VERSION = "kompass-2";
+const VERSION = "kompass-3";
 const DATEIEN = ["./", "index.html", "style.css", "app.js", "hilfe.js", "manifest.webmanifest", "icon-180.png", "icon-192.png", "icon-512.png"];
 
 self.addEventListener("install", e => {
