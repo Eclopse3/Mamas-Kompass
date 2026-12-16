@@ -1,14 +1,20 @@
 {
   // ---------- Speichern (nur auf diesem Handy) ----------
   const SCHLUESSEL = "meintag.v1"; // nicht ändern, sonst sind gespeicherte Aufgaben weg
-  const leer = () => ({ name: "", aufgaben: [], kontakte: [{ name: "Lia", nummer: "" }, { name: "", nummer: "" }], wecker: {} });
+  const leer = () => ({ name: "", aufgaben: [], kontakte: [{ name: "Emilia", nummer: "" }, { name: "David", nummer: "" }], wecker: {} });
 
   let daten = laden();
 
   function laden() {
     try {
       const roh = localStorage.getItem(SCHLUESSEL);
-      if (roh) return Object.assign(leer(), JSON.parse(roh));
+      if (roh) {
+        const d = Object.assign(leer(), JSON.parse(roh));
+        // Alte Standardnamen umstellen (Lia -> Emilia, leerer zweiter Kontakt -> David)
+        if (d.kontakte[0] && d.kontakte[0].name === "Lia") d.kontakte[0].name = "Emilia";
+        if (d.kontakte[1] && !d.kontakte[1].name.trim()) d.kontakte[1].name = "David";
+        return d;
+      }
     } catch (e) { /* weiter mit Beispielen */ }
     const d = leer();
     d.aufgaben = [
@@ -206,7 +212,7 @@
       <p class="leise">Für die Begrüßung oben.</p>
       <label>Telefonnummern für die Anruf-Knöpfe</label>` +
       daten.kontakte.map((k, i) => `
-      <input aria-label="Name ${i + 1}" placeholder="Name, z.B. Lia" data-k="${i}" data-f="name" value="${esc(k.name)}">
+      <input aria-label="Name ${i + 1}" placeholder="Name, z.B. Emilia" data-k="${i}" data-f="name" value="${esc(k.name)}">
       <input aria-label="Telefonnummer ${i + 1}" placeholder="Telefonnummer" type="tel" data-k="${i}" data-f="nummer" value="${esc(k.nummer)}">`).join("") +
       `<p class="leise">Alles wird nur auf diesem Handy gespeichert.</p>`;
   }
@@ -337,14 +343,14 @@
   let letzteFrage = null;
 
   function zeichneFragen() {
-    $("#f-info").textContent = SERVER ? "" : "Die KI ist noch nicht eingerichtet. Lia kümmert sich darum.";
+    $("#f-info").textContent = SERVER ? "" : "Die KI ist noch nicht eingerichtet. Emilia kümmert sich darum.";
   }
 
   function kontaktNamen() { return daten.kontakte.filter(k => k.name.trim() && k.nummer.trim()).map(k => k.name.trim()); }
 
   async function fragen(modus, text, bild) {
     const info = $("#f-info");
-    if (!SERVER) { info.textContent = "Die KI ist noch nicht eingerichtet. Lia kümmert sich darum."; return; }
+    if (!SERVER) { info.textContent = "Die KI ist noch nicht eingerichtet. Emilia kümmert sich darum."; return; }
     if (!text && !bild) { info.textContent = "Sag oder schreib oben zuerst deine Frage."; $("#f-text").focus(); return; }
     stoppeDiktat();
     info.textContent = "";
