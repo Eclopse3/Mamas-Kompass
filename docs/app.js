@@ -1,14 +1,20 @@
 {
   // ---------- Speichern (nur auf diesem Handy) ----------
   const SCHLUESSEL = "meintag.v1"; // nicht ändern, sonst sind gespeicherte Aufgaben weg
-  const leer = () => ({ name: "", aufgaben: [], kontakte: [{ name: "Lia", nummer: "" }, { name: "", nummer: "" }], wecker: {} });
+  const leer = () => ({ name: "", aufgaben: [], kontakte: [{ name: "Emilia", nummer: "" }, { name: "David", nummer: "" }], wecker: {} });
 
   let daten = laden();
 
   function laden() {
     try {
       const roh = localStorage.getItem(SCHLUESSEL);
-      if (roh) return Object.assign(leer(), JSON.parse(roh));
+      if (roh) {
+        const d = Object.assign(leer(), JSON.parse(roh));
+        // Alte Standardnamen umstellen (Lia -> Emilia, leerer zweiter Kontakt -> David)
+        if (d.kontakte[0] && d.kontakte[0].name === "Lia") d.kontakte[0].name = "Emilia";
+        if (d.kontakte[1] && !d.kontakte[1].name.trim()) d.kontakte[1].name = "David";
+        return d;
+      }
     } catch (e) { /* weiter mit Beispielen */ }
     const d = leer();
     d.aufgaben = [
@@ -102,7 +108,7 @@
   }
 
   // ---------- Ansichten ----------
-  const ANSICHTEN = ["heute", "hilfe", "alle", "schritt"];
+  const ANSICHTEN = ["heute", "fragen", "hilfe", "alle", "schritt"];
   let heute = new Date();
 
   function zeige(v) {
@@ -117,10 +123,11 @@
     $("#aktion").hidden = v !== "heute";
     document.body.classList.toggle("mitaktion", v === "heute");
     heute = new Date();
-    $("#titel").textContent = v === "heute" ? gruss() : v === "alle" ? "Übersicht" : "Hilfe";
-    $("#datum").textContent = v === "heute" ? datumText(heute) : v === "alle" ? "Alle Aufgaben und Einstellungen" : "Schritt für Schritt erklärt";
+    $("#titel").textContent = { heute: gruss(), fragen: "Frag mich", alle: "Übersicht" }[v] || "Hilfe";
+    $("#datum").textContent = { heute: datumText(heute), fragen: "Ich helfe dir gern.", alle: "Alle Aufgaben und Einstellungen" }[v] || "Schritt für Schritt erklärt";
     if (v === "heute") zeichneHeute();
     if (v === "hilfe") zeichneHilfe();
+    if (v === "fragen") zeichneFragen();
     if (v === "alle") zeichneAlle();
     window.scrollTo(0, 0);
   }
@@ -205,7 +212,7 @@
       <p class="leise">Für die Begrüßung oben.</p>
       <label>Telefonnummern für die Anruf-Knöpfe</label>` +
       daten.kontakte.map((k, i) => `
-      <input aria-label="Name ${i + 1}" placeholder="Name, z.B. Lia" data-k="${i}" data-f="name" value="${esc(k.name)}">
+      <input aria-label="Name ${i + 1}" placeholder="Name, z.B. Emilia" data-k="${i}" data-f="name" value="${esc(k.name)}">
       <input aria-label="Telefonnummer ${i + 1}" placeholder="Telefonnummer" type="tel" data-k="${i}" data-f="nummer" value="${esc(k.nummer)}">`).join("") +
       `<p class="leise">Alles wird nur auf diesem Handy gespeichert.</p>`;
   }
@@ -250,6 +257,7 @@
     zeichneWahl();
     dNeu.showModal();
     dNeu.scrollTop = 0;
+    ziel = { feld: "#n-titel", knopf: "#n-mic", info: "#n-info" };
     if (sprechen) diktat(); else $("#n-titel").focus();
   }
   function zeichneWahl() {
@@ -291,17 +299,18 @@
   // ---------- Diktieren ----------
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   let erkennung = null;
+  let ziel = { feld: "#n-titel", knopf: "#n-mic", info: "#n-info" };
   function micKnopf(an) {
-    const k = $("#n-mic");
+    const k = $(ziel.knopf);
     k.className = an ? "gross haupt" : "gross gelb";
     k.querySelector("span").textContent = an ? "Fertig gesprochen" : "Sprechen";
   }
   function diktat() {
-    const info = $("#n-info");
+    const info = $(ziel.info), feld = $(ziel.feld);
     if (erkennung) { stoppeDiktat(); return; }
     if (!SR) {
       info.textContent = "Tipp ins Feld oben und dann unten auf der Tastatur auf das Mikrofon.";
-      $("#n-titel").focus();
+      feld.focus();
       return;
     }
     try {
@@ -309,11 +318,11 @@
       erkennung.lang = "de-DE";
       erkennung.interimResults = true;
       erkennung.continuous = false;
-      erkennung.onresult = e => { $("#n-titel").value = Array.from(e.results).map(r => r[0].transcript).join(" "); };
+      erkennung.onresult = e => { feld.value = Array.from(e.results).map(r => r[0].transcript).join(" "); };
       erkennung.onerror = () => { info.textContent = "Das hat nicht geklappt. Tipp ins Feld und nutze das Mikrofon auf der Tastatur."; };
       erkennung.onend = () => {
         erkennung = null; micKnopf(false);
-        if (info.textContent === "Ich höre zu …") info.textContent = $("#n-titel").value ? "Passt das so? Dann unten auf Speichern." : "";
+        if (info.textContent === "Ich höre zu …") info.textContent = feld.value ? (ziel.feld === "#n-titel" ? "Passt das so? Dann unten auf Speichern." : "Passt das so? Dann auf „Frage stellen“ tippen.") : "";
       };
       erkennung.start();
       micKnopf(true);
@@ -324,7 +333,131 @@
     }
   }
   function stoppeDiktat() { if (erkennung) try { erkennung.stop(); } catch (e) { erkennung = null; micKnopf(false); } }
-  $("#n-mic").onclick = diktat;
+  const diktatFuer = (f, k, i) => () => { if (erkennung && ziel.knopf !== k) stoppeDiktat(); ziel = { feld: f, knopf: k, info: i }; diktat(); };
+  $("#n-mic").onclick = diktatFuer("#n-titel", "#n-mic", "#n-info");
+  $("#f-mic").onclick = diktatFuer("#f-text", "#f-mic", "#f-info");
+
+
+  // ---------- Frag mich (KI) ----------
+  const SERVER = (window.KOMPASS_SERVER || "").replace(/\/$/, "");
+  let letzteFrage = null;
+
+  function zeichneFragen() {
+    $("#f-info").textContent = SERVER ? "" : "Die KI ist noch nicht eingerichtet. Emilia kümmert sich darum.";
+  }
+
+  function kontaktNamen() { return daten.kontakte.filter(k => k.name.trim() && k.nummer.trim()).map(k => k.name.trim()); }
+
+  async function fragen(modus, text, bild) {
+    const info = $("#f-info");
+    if (!SERVER) { info.textContent = "Die KI ist noch nicht eingerichtet. Emilia kümmert sich darum."; return; }
+    if (!text && !bild) { info.textContent = "Sag oder schreib oben zuerst deine Frage."; $("#f-text").focus(); return; }
+    stoppeDiktat();
+    info.textContent = "";
+    letzteFrage = { modus, text, bild };
+    $("#f-antwort").innerHTML = "";
+    $("#f-eingabe").hidden = true;
+    $("#f-warten").hidden = false;
+    window.scrollTo(0, 0);
+    let ergebnis;
+    try {
+      const steuer = new AbortController();
+      const uhr = setTimeout(() => steuer.abort(), 60000);
+      const r = await fetch(SERVER + "/ki", {
+        method: "POST", headers: { "Content-Type": "application/json" }, signal: steuer.signal,
+        body: JSON.stringify({ modus, text, bild, kontakte: kontaktNamen() })
+      });
+      clearTimeout(uhr);
+      ergebnis = await r.json().catch(() => ({ fehler: "Die Antwort war unlesbar." }));
+      if (!r.ok && !ergebnis.fehler) ergebnis = { fehler: "Das hat gerade nicht geklappt." };
+    } catch (e) {
+      ergebnis = { fehler: navigator.onLine === false ? "Du bist gerade nicht mit dem Internet verbunden." : "Das hat gerade zu lange gedauert." };
+    }
+    $("#f-warten").hidden = true;
+    zeigeAntwort(ergebnis);
+  }
+
+  function zeigeAntwort(e) {
+    const f = letzteFrage || {};
+    const fragezeile = f.bild ? `<img class="foto" src="${f.bild}" alt="Dein Foto">` : f.text ? `<p class="frage">„${esc(f.text)}“</p>` : "";
+    if (e.fehler) {
+      $("#f-antwort").innerHTML = `<div class="antwort">${fragezeile}<b>${esc(e.fehler)}</b></div>
+        <div class="antwort-knoepfe"><button type="button" class="gross haupt" data-ki="nochmal">Nochmal versuchen</button>
+        <button type="button" class="gross hell" data-ki="neu">Neue Frage</button>${anrufKnoepfe()}</div>`;
+      return;
+    }
+    const k = e.helfer ? daten.kontakte.find(x => x.name.trim().toLowerCase() === e.helfer.toLowerCase() && x.nummer.trim()) : null;
+    const nr = k ? k.nummer.replace(/[^\d+]/g, "") : "";
+    const fristDatum = e.frist ? new Date(e.frist + "T12:00:00") : null;
+    $("#f-antwort").innerHTML = `
+      <div class="antwort${e.notfall ? " notfall" : ""}">${fragezeile}
+        <div>${esc(e.antwort).replace(/\n/g, "<br>")}</div>
+        ${e.schritte.length ? `<ol>${e.schritte.map(s => `<li>${esc(s)}</li>`).join("")}</ol>` : ""}
+      </div>
+      <div class="antwort-knoepfe">
+        ${e.notfall ? `<a class="gross rot" href="tel:112">${icon("tel")}112 anrufen</a>` : ""}
+        ${k ? `<p class="hinweis-lia">Dabei hilft dir am besten ${esc(k.name)}.</p><a class="gross gruen" href="tel:${esc(nr)}">${icon("tel")}${esc(k.name)} anrufen</a>` : ""}
+        ${fristDatum ? `<button type="button" class="gross haupt" data-ki="frist">Erinnerung am ${esc(fristDatum.toLocaleDateString("de-DE", { day: "numeric", month: "long" }))} anlegen</button>` : ""}
+        ${e.schritte.length && (f.modus === "zerlegen" || f.modus === "foto") ? `<button type="button" class="gross haupt" data-ki="schritte">Schritte als Aufgaben für heute</button>` : ""}
+        <button type="button" class="gross hell" data-ki="neu">Neue Frage</button>
+      </div>`;
+    $("#f-antwort").dataset.antwort = JSON.stringify(e);
+  }
+
+  $("#f-antwort").addEventListener("click", ev => {
+    const b = ev.target.closest("[data-ki]");
+    if (!b) return;
+    const was = b.dataset.ki;
+    const e = JSON.parse($("#f-antwort").dataset.antwort || "{}");
+    if (was === "neu") { $("#f-antwort").innerHTML = ""; $("#f-eingabe").hidden = false; $("#f-text").value = ""; $("#f-foto").value = ""; window.scrollTo(0, 0); return; }
+    if (was === "nochmal" && letzteFrage) { fragen(letzteFrage.modus, letzteFrage.text, letzteFrage.bild); return; }
+    if (was === "frist" && e.frist) {
+      const titel = e.frist_text || "Frist aus dem Brief";
+      daten.aufgaben.push({ id: neueId(), titel, zeit: "09:00", wdh: { art: "einmal", tag: e.frist }, nerven: true, erledigt: [] });
+      // Schon 3 Tage vorher daran denken, wenn möglich
+      const vorher = plusTage(new Date(e.frist + "T12:00:00"), -3);
+      if (key(vorher) > key(new Date())) daten.aufgaben.push({ id: neueId(), titel: "Bald fällig: " + titel, zeit: "10:00", wdh: { art: "einmal", tag: key(vorher) }, nerven: false, erledigt: [] });
+      speichern();
+      b.disabled = true; b.textContent = "Erinnerung ist eingetragen";
+      toast("Gemacht. Ich erinnere dich rechtzeitig.");
+    }
+    if (was === "schritte" && e.schritte) {
+      for (const s of e.schritte) daten.aufgaben.push({ id: neueId(), titel: s, zeit: null, wdh: { art: "einmal", tag: key(new Date()) }, nerven: false, erledigt: [] });
+      speichern();
+      b.disabled = true; b.textContent = "Steht jetzt bei Heute";
+      toast(`${e.schritte.length} kleine Schritte stehen jetzt bei Heute.`);
+    }
+  });
+
+  $("#f-senden").onclick = () => fragen("frage", $("#f-text").value.trim());
+  $("#f-zerlegen").onclick = () => {
+    const t = $("#f-text").value.trim();
+    if (!t) { $("#f-info").textContent = "Sag oder schreib oben zuerst, was du vorhast, z.B. „Wohnzimmer aufräumen“."; $("#f-text").focus(); return; }
+    fragen("zerlegen", t);
+  };
+  $("#f-foto").addEventListener("change", async e => {
+    const datei = e.target.files && e.target.files[0];
+    if (!datei) return;
+    try { fragen("foto", $("#f-text").value.trim(), await verkleinern(datei)); }
+    catch { $("#f-info").textContent = "Das Foto konnte ich nicht öffnen. Versuch es bitte nochmal."; }
+  });
+
+  // Foto kleiner machen, damit es schnell verschickt ist
+  function verkleinern(datei) {
+    return new Promise((ok, nein) => {
+      const url = URL.createObjectURL(datei), img = new Image();
+      img.onload = () => {
+        const max = 1400, f = Math.min(1, max / Math.max(img.width, img.height));
+        const c = document.createElement("canvas");
+        c.width = Math.round(img.width * f); c.height = Math.round(img.height * f);
+        c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+        URL.revokeObjectURL(url);
+        ok(c.toDataURL("image/jpeg", 0.8));
+      };
+      img.onerror = () => { URL.revokeObjectURL(url); nein(new Error("Bild")); };
+      img.src = url;
+    });
+  }
 
   // ---------- Erinnerungen (solange die App offen ist) ----------
   const dErin = $("#d-erinnerung");
